@@ -196,7 +196,11 @@ test_parse_field(
   function(x) {
     is.list(x) &&
       tibble::is_tibble(x[[1]]) &&
-      identical(colnames(x[[1]]), c("contentType", "fileKey", "name", "size"))
+      identical(
+        colnames(x[[1]]),
+        c("contentType", "fileKey", "name", "size")
+      ) &&
+      identical(x[[1]]$size, c(25302, 20311))
   }
 )
 
@@ -207,7 +211,6 @@ test_parse_field(
   }',
   list(tibble::tibble())
 )
-
 
 test_parse_field(
   '{
@@ -248,7 +251,6 @@ test_parse_field(
   }',
   as.POSIXct("2015-03-17 10:20:00", tz = "UTC")
 )
-
 
 test_parse_field(
   '{
@@ -410,7 +412,6 @@ test_parse_field(
   }',
   list(tibble::tibble())
 )
-
 
 test_that('kntn_parse_subtable_one() works', {
   d <- kntn_parse_subtable_one(

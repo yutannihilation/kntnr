@@ -24,9 +24,20 @@ NULL
 #' @rdname kntn_parse
 #' @keywords internal
 kntn_parse_records <- function(records) {
-  tibble::as_tibble(
-    purrr::map(purrr::transpose(records), kntn_parse_col)
+  if (length(records) == 0) {
+    return(tibble::tibble())
+  }
+
+  field_names <- unique(unlist(lapply(records, names), use.names = FALSE))
+  if (length(field_names) == 0) {
+    return(tibble::tibble(.rows = length(records)))
+  }
+
+  cols <- purrr::map(
+    rlang::set_names(field_names),
+    function(nm) kntn_parse_col(lapply(records, `[[`, nm))
   )
+  tibble::as_tibble(cols)
 }
 
 #' @rdname kntn_parse
@@ -52,41 +63,49 @@ NESTED_TYPES <- c(
 #' @rdname kntn_parse
 #' @keywords internal
 kntn_parse_col <- function(x) {
-  x_transposed <- purrr::transpose(x)
+  types <- unique(purrr::map_chr(purrr::compact(x), "type"))
+  if (length(types) == 0) {
+    return(rep(NA_character_, length(x)))
+  }
+  if (length(types) > 1) {
+    stop(
+      sprintf(
+        "Inconsistent field types within a column: %s",
+        paste(types, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+  type <- types[[1]]
 
-  type <- unique(purrr::flatten_chr(x_transposed$type))
+  values <- lapply(x, function(el) el$value)
   if (!type %in% NESTED_TYPES) {
     # NULL cannot be treated as character.
-    x_transposed$value <- purrr::map_if(
-      x_transposed$value,
-      is.null,
-      ~NA_character_
-    )
-    x_transposed$value <- purrr::flatten_chr(x_transposed$value)
+    values <- purrr::map_chr(values, function(v) v %||% NA_character_)
   }
 
   switch(
     type,
-    `__ID__` = as.integer(x_transposed$value),
-    `__REVISION__` = as.integer(x_transposed$value),
-    NUMBER = as.numeric(x_transposed$value),
-    DATE = lubridate::ymd(x_transposed$value, quiet = TRUE),
-    DATETIME = kntn_parse_datetime(x_transposed$value),
-    CREATED_TIME = kntn_parse_datetime(x_transposed$value),
-    UPDATED_TIME = kntn_parse_datetime(x_transposed$value),
-    TIME = x_transposed$value, # TODO: R has no method to handle timestamp without date
-    CHECK_BOX = kntn_wrap_with_list(x_transposed$value),
-    MULTI_SELECT = kntn_wrap_with_list(x_transposed$value),
-    CATEGORY = kntn_wrap_with_list(x_transposed$value),
-    CREATOR = kntn_parse_single_user(x_transposed$value),
-    MODIFIER = kntn_parse_single_user(x_transposed$value),
-    USER_SELECT = kntn_parse_multi_user(x_transposed$value),
-    ORGANIZATION_SELECT = kntn_parse_multi_user(x_transposed$value),
-    GROUP_SELECT = kntn_parse_multi_user(x_transposed$value),
-    STATUS_ASSIGNEE = kntn_parse_multi_user(x_transposed$value),
-    FILE = kntn_parse_file(x_transposed$value),
-    SUBTABLE = kntn_parse_subtable(x_transposed$value),
-    x_transposed$value
+    `__ID__` = as.integer(values),
+    `__REVISION__` = as.integer(values),
+    NUMBER = as.numeric(values),
+    DATE = lubridate::ymd(values, quiet = TRUE),
+    DATETIME = kntn_parse_datetime(values),
+    CREATED_TIME = kntn_parse_datetime(values),
+    UPDATED_TIME = kntn_parse_datetime(values),
+    TIME = values, # TODO: R has no method to handle timestamp without date
+    CHECK_BOX = kntn_wrap_with_list(values),
+    MULTI_SELECT = kntn_wrap_with_list(values),
+    CATEGORY = kntn_wrap_with_list(values),
+    CREATOR = kntn_parse_single_user(values),
+    MODIFIER = kntn_parse_single_user(values),
+    USER_SELECT = kntn_parse_multi_user(values),
+    ORGANIZATION_SELECT = kntn_parse_multi_user(values),
+    GROUP_SELECT = kntn_parse_multi_user(values),
+    STATUS_ASSIGNEE = kntn_parse_multi_user(values),
+    FILE = kntn_parse_file(values),
+    SUBTABLE = kntn_parse_subtable(values),
+    values
   )
 }
 
@@ -95,21 +114,32 @@ kntn_parse_datetime <- function(x) {
 }
 
 kntn_wrap_with_list <- function(x) {
-  purrr::map(x, purrr::flatten_chr)
+  purrr::map(x, function(v) as.character(unlist(v)))
 }
 
 kntn_parse_single_user <- function(x) {
   # NULL$code is NULL
-  purrr::map_chr(x, ~ .$code %||% NA_character_)
+  purrr::map_chr(x, ~.$code %||% NA_character_)
 }
 
 kntn_parse_multi_user <- function(x) {
-  purrr::map(x, ~ purrr::map_chr(., "code"))
+  purrr::map(x, ~purrr::map_chr(., "code"))
 }
 
 kntn_parse_file <- function(x) {
-  x <- purrr::map(x, dplyr::bind_rows)
-  purrr::map(x, tibble::as_tibble)
+  purrr::map(x, kntn_parse_file_one)
+}
+
+kntn_parse_file_one <- function(x) {
+  if (length(x) == 0) {
+    return(tibble::tibble())
+  }
+
+  res <- tibble::as_tibble(dplyr::bind_rows(x))
+  if ("size" %in% names(res)) {
+    res$size <- as.numeric(res$size)
+  }
+  res
 }
 
 kntn_parse_subtable <- function(x) {
@@ -121,6 +151,5 @@ kntn_parse_subtable_one <- function(x) {
     return(tibble::tibble())
   }
 
-  x_trans <- purrr::transpose(x)
-  kntn_parse_records(x_trans$value)
+  kntn_parse_records(lapply(x, function(row) row$value))
 }

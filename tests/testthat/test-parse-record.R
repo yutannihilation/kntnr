@@ -47,7 +47,6 @@ test_that("unnesting records works", {
   expect_identical(na_count$na_count_subfield1, c(0L, 0L, 2L))
 })
 
-
 test_that("unnesting terriblly-nested records works", {
   records_file <- system.file("extdata/records_nested.json", package = "kntnr")
   records_obj <- jsonlite::fromJSON(
@@ -71,4 +70,135 @@ test_that("unnesting terriblly-nested records works", {
     )
   expect_identical(na_count$na_count_fileKey, c(0L, 2L))
   expect_identical(na_count$na_count_subfield1, c(0L, 1L))
+  expect_type(records_obj$size, "double")
+})
+
+test_that("kntn_parse_records() handles empty records list", {
+  res <- kntn_parse_records(list())
+  expect_true(tibble::is_tibble(res))
+  expect_identical(dim(res), c(0L, 0L))
+})
+
+test_that("kntn_parse_records() handles heterogeneous fields across records", {
+  records <- list(
+    list(
+      `$id` = list(type = "__ID__", value = "1"),
+      only_first_num = list(type = "NUMBER", value = "10"),
+      only_first_date = list(type = "DATE", value = "2024-01-02"),
+      only_first_dt = list(type = "DATETIME", value = "2024-01-02T03:04:00Z"),
+      only_first_creator = list(
+        type = "CREATOR",
+        value = list(code = "alice", name = "Alice")
+      ),
+      only_first_cb = list(type = "CHECK_BOX", value = list("A", "B")),
+      only_first_users = list(
+        type = "USER_SELECT",
+        value = list(list(code = "bob", name = "Bob"))
+      ),
+      only_first_file = list(
+        type = "FILE",
+        value = list(
+          list(
+            contentType = "text/plain",
+            fileKey = "k1",
+            name = "a.txt",
+            size = "123"
+          )
+        )
+      ),
+      only_first_subtable = list(
+        type = "SUBTABLE",
+        value = list(
+          list(
+            id = "1",
+            value = list(sub_a = list(type = "SINGLE_LINE_TEXT", value = "x"))
+          )
+        )
+      )
+    ),
+    list(
+      `$id` = list(type = "__ID__", value = "2"),
+      only_second_text = list(type = "SINGLE_LINE_TEXT", value = "hello"),
+      only_second_num = list(type = "NUMBER", value = "20"),
+      only_second_cb = list(type = "CHECK_BOX", value = list("C")),
+      only_second_file = list(
+        type = "FILE",
+        value = list(
+          list(
+            contentType = "text/plain",
+            fileKey = "k2",
+            name = "b.txt",
+            size = "456"
+          )
+        )
+      )
+    )
+  )
+
+  res <- kntn_parse_records(records)
+
+  expect_identical(nrow(res), 2L)
+  expect_identical(
+    names(res),
+    c(
+      "$id",
+      "only_first_num",
+      "only_first_date",
+      "only_first_dt",
+      "only_first_creator",
+      "only_first_cb",
+      "only_first_users",
+      "only_first_file",
+      "only_first_subtable",
+      "only_second_text",
+      "only_second_num",
+      "only_second_cb",
+      "only_second_file"
+    )
+  )
+
+  expect_identical(res$`$id`, c(1L, 2L))
+  expect_identical(res$only_first_num, c(10, NA_real_))
+  expect_identical(res$only_first_date, as.Date(c("2024-01-02", NA)))
+  expect_true(is.na(res$only_first_dt[2]))
+  expect_true(lubridate::is.POSIXct(res$only_first_dt))
+  expect_identical(res$only_first_creator, c("alice", NA_character_))
+  expect_identical(res$only_first_cb, list(c("A", "B"), character(0)))
+  expect_identical(res$only_first_users, list("bob", character(0)))
+  expect_identical(res$only_first_file[[1]]$size, 123)
+  expect_identical(res$only_first_file[[2]], tibble::tibble())
+  expect_identical(res$only_first_subtable[[1]]$sub_a, "x")
+  expect_identical(res$only_first_subtable[[2]], tibble::tibble())
+
+  expect_identical(res$only_second_text, c(NA_character_, "hello"))
+  expect_identical(res$only_second_num, c(NA_real_, 20))
+  expect_identical(res$only_second_cb, list(character(0), "C"))
+  expect_identical(res$only_second_file[[1]], tibble::tibble())
+  expect_identical(res$only_second_file[[2]]$size, 456)
+})
+
+test_that("kntn_parse_subtable_one() handles heterogeneous fields across rows", {
+  rows <- list(
+    list(
+      id = "1",
+      value = list(a = list(type = "SINGLE_LINE_TEXT", value = "foo"))
+    ),
+    list(
+      id = "2",
+      value = list(b = list(type = "NUMBER", value = "42"))
+    )
+  )
+
+  res <- kntn_parse_subtable_one(rows)
+  expect_identical(names(res), c("a", "b"))
+  expect_identical(res$a, c("foo", NA_character_))
+  expect_identical(res$b, c(NA_real_, 42))
+})
+
+test_that("kntn_parse_col() errors on inconsistent field types", {
+  x <- list(
+    list(type = "SINGLE_LINE_TEXT", value = "a"),
+    list(type = "NUMBER", value = "1")
+  )
+  expect_error(kntn_parse_col(x), "Inconsistent field types")
 })
