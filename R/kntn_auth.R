@@ -14,7 +14,7 @@
 #' @param overwrite
 #'   If \code{TRUE}, overwrite the existing environmental variables.
 #'
-#' @seealso \url{https://developer.kintone.io/hc/en-us/articles/212495188/#userauthentication}
+#' @seealso \url{https://kintone.dev/en/docs/common/authentication/}
 #'
 #' @examples
 #' \dontrun{

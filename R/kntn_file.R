@@ -5,7 +5,7 @@
 #'
 #' @name kntn_file
 #'
-#' @seealso \url{https://developer.kintone.io/hc/en-us/articles/212494468/}
+#' @seealso \url{https://kintone.dev/en/docs/kintone/rest-api/files/download-file/}
 #'
 #' @param fileKey File key.
 #' @param verbose If \code{TRUE}, output logs verbosely.
@@ -21,7 +21,7 @@
 #' # get a single record with a file attachment field
 #' d <- kntn_record(app, id = 1)
 #'
-#' f <- kntn_file(fileKey = x$Attachment[[1]]$fileKey[1])
+#' f <- kntn_file(fileKey = d$Attachment[[1]]$fileKey[1])
 #' }
 #'
 #' @export
