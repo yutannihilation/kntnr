@@ -1,5 +1,3 @@
-context("guess_url")
-
 test_that("guessing URLs works", {
   urls <- c(
     "example.cybozu.com",

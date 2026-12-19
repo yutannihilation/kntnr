@@ -1,5 +1,3 @@
-context("calc_ranges")
-
 test_that("calc ranges without a fraction", {
   expect_equal(
     calc_ranges(

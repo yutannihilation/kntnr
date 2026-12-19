@@ -1,5 +1,3 @@
-context("kntn_parse and kntn_unnest")
-
 library(dplyr, warn.conflicts = FALSE)
 
 test_that("parsing a single record works", {
@@ -25,8 +23,11 @@ test_that("unnesting records works", {
     kntn_unnest
 
   expect_identical(dim(records_obj), c(6L, 7L))
-  expect_equivalent(table(records_obj$record_id),
-                    as.table(purrr::set_names(c(3,1,2), 1:3)))
+  expect_equal(
+    table(records_obj$record_id),
+    as.table(purrr::set_names(c(3, 1, 2), 1:3)),
+    ignore_attr = TRUE
+  )
 
   na_count <- dplyr::group_by(records_obj, record_id) %>%
     dplyr::summarize(na_count_checkbox = sum(is.na(checkbox)),
@@ -44,8 +45,11 @@ test_that("unnesting terriblly-nested records works", {
     kntn_unnest
 
   expect_identical(dim(records_obj), c(5L, 7L))
-  expect_equivalent(table(records_obj$record_id),
-                    as.table(purrr::set_names(c(3,2), 1:2)))
+  expect_equal(
+    table(records_obj$record_id),
+    as.table(purrr::set_names(c(3, 2), 1:2)),
+    ignore_attr = TRUE
+  )
 
   na_count <- dplyr::group_by(records_obj, record_id) %>%
     dplyr::summarize(na_count_fileKey = sum(is.na(fileKey)),
