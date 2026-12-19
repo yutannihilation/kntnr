@@ -1,5 +1,3 @@
-context("strip_query")
-
 test_that("strip_query strips limit and offset", {
   expect_equal(strip_query("limit 1"), "")
   expect_equal(strip_query("limit    1 "), " ")

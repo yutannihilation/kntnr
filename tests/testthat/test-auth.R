@@ -1,5 +1,3 @@
-context("auth")
-
 # kntn_check_envvars_defined ----------------------------------------------------
 
 test_that("kntn_check_envvars_defined returns TRUE when all envvars are defined", {

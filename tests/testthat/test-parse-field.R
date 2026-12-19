@@ -1,5 +1,3 @@
-context("parse")
-
 test_parse_field <- function(txt, expect) {
   j <- jsonlite::fromJSON(txt, simplifyVector = FALSE)
   test_that(sprintf("parsing %s works", j$type), {
@@ -7,7 +5,7 @@ test_parse_field <- function(txt, expect) {
     if(is.function(expect)){
       expect_true(expect(x$test))
     } else {
-      expect_equivalent(x$test, expect)
+      expect_equal(x$test, expect, ignore_attr = TRUE)
     }
   })
 }
