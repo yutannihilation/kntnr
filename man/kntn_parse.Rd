@@ -34,6 +34,6 @@ kntnr:::kntn_parse_records(rcds)
 
 }
 \seealso{
-\url{https://developer.kintone.io/hc/en-us/articles/212494818/}
+\url{https://kintone.dev/en/docs/kintone/overview/field-types/}
 }
 \keyword{internal}

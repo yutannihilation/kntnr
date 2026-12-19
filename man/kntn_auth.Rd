@@ -51,5 +51,5 @@ Sys.setenv("KNTN_AUTH_TYPE" = "token")
 }
 }
 \seealso{
-\url{https://developer.kintone.io/hc/en-us/articles/212495188/#userauthentication}
+\url{https://kintone.dev/en/docs/common/authentication/}
 }

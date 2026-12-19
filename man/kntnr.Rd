@@ -2,8 +2,26 @@
 % Please edit documentation in R/kntnr-package.R
 \docType{package}
 \name{kntnr}
+\alias{kntnr-package}
 \alias{kntnr}
 \title{R Client for 'kintone' API}
 \description{
 Retrieve data from kintone.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://yutannihilation.github.io/kntnr/}
+  \item Report bugs at \url{https://github.com/yutannihilation/kntnr/issues}
+}
+
+}
+\author{
+\strong{Maintainer}: Hiroaki Yutani \email{yutani.ini@gmail.com} (\href{https://orcid.org/0000-0002-3385-7233}{ORCID})
+
+Authors:
+\itemize{
+  \item Hiroaki Yutani \email{yutani.ini@gmail.com} (\href{https://orcid.org/0000-0002-3385-7233}{ORCID})
+}
+
 }
