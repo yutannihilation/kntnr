@@ -8,7 +8,7 @@ Authors@R:
            role = c("aut", "cre"),
            email = "yutani.ini@gmail.com",
            comment = c(ORCID = "0000-0002-3385-7233"))
-Description: Retrieve data from 'Kintone' (<https://www.kintone.com/>) via its API.
+Description: Retrieve data from 'Kintone' (<https://www.kintone.com/en-us/>) via its API.
     'Kintone' is an enterprise application platform.
 License: MIT + file LICENSE
 URL: https://yutannihilation.github.io/kntnr/, https://github.com/yutannihilation/kntnr

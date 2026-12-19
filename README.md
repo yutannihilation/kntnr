@@ -3,7 +3,7 @@ kntnr
 [![R-CMD-check](https://github.com/yutannihilation/kntnr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/yutannihilation/kntnr/actions/workflows/R-CMD-check.yaml)
 [![CRAN_Status_Badge](http://www.r-pkg.org/badges/version/kntnr)](https://cran.r-project.org/package=kntnr)
 
-Retrieve data from [Kintone](https://www.kintone.com/) via its API. Kintone is an enterprise application platform.
+Retrieve data from [Kintone](https://www.kintone.com/en-us/) via its API. Kintone is an enterprise application platform.
 
 ## Installation
 
