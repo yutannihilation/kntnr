@@ -25,14 +25,22 @@
 #' }
 #'
 #' @export
-kntn_file <- function(fileKey, verbose = FALSE, as = NULL, type = NULL, encoding = NULL) {
-  query_params <- list(`fileKey`  = fileKey)
-  if(!purrr::is_scalar_character(fileKey)) {
+kntn_file <- function(
+  fileKey,
+  verbose = FALSE,
+  as = NULL,
+  type = NULL,
+  encoding = NULL
+) {
+  query_params <- list(`fileKey` = fileKey)
+  if (!purrr::is_scalar_character(fileKey)) {
     stop("fileKey must be a character scalar.")
   }
 
-  if(!kntn_check_envvars_defined()) {
-    stop("Please set necessary environmental variables by .Renviron or kntn_set_auth()")
+  if (!kntn_check_envvars_defined()) {
+    stop(
+      "Please set necessary environmental variables by .Renviron or kntn_set_auth()"
+    )
   }
 
   url <- guess_url(Sys.getenv("KNTN_URL"))

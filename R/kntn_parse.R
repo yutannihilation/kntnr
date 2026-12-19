@@ -25,8 +25,7 @@ NULL
 #' @keywords internal
 kntn_parse_records <- function(records) {
   tibble::as_tibble(
-    purrr::map(purrr::transpose(records),
-               kntn_parse_col)
+    purrr::map(purrr::transpose(records), kntn_parse_col)
   )
 }
 
@@ -36,10 +35,19 @@ kntn_parse_record <- function(record) {
   kntn_parse_records(list(record))
 }
 
-NESTED_TYPES <- c("CHECK_BOX", "MULTI_SELECT", "CATEGORY",
-                  "CREATOR", "MODIFIER",
-                  "USER_SELECT", "ORGANIZATION_SELECT", "GROUP_SELECT", "STATUS_ASSIGNEE",
-                  "FILE", "SUBTABLE")
+NESTED_TYPES <- c(
+  "CHECK_BOX",
+  "MULTI_SELECT",
+  "CATEGORY",
+  "CREATOR",
+  "MODIFIER",
+  "USER_SELECT",
+  "ORGANIZATION_SELECT",
+  "GROUP_SELECT",
+  "STATUS_ASSIGNEE",
+  "FILE",
+  "SUBTABLE"
+)
 
 #' @rdname kntn_parse
 #' @keywords internal
@@ -47,33 +55,39 @@ kntn_parse_col <- function(x) {
   x_transposed <- purrr::transpose(x)
 
   type <- unique(purrr::flatten_chr(x_transposed$type))
-  if(! type %in% NESTED_TYPES) {
+  if (!type %in% NESTED_TYPES) {
     # NULL cannot be treated as character.
-    x_transposed$value <- purrr::map_if(x_transposed$value, is.null, ~ NA_character_)
+    x_transposed$value <- purrr::map_if(
+      x_transposed$value,
+      is.null,
+      ~NA_character_
+    )
     x_transposed$value <- purrr::flatten_chr(x_transposed$value)
   }
 
-  switch(type,
-         `__ID__`       = as.integer(x_transposed$value),
-         `__REVISION__` = as.integer(x_transposed$value),
-         NUMBER         = as.numeric(x_transposed$value),
-         DATE           = lubridate::ymd(x_transposed$value, quiet = TRUE),
-         DATETIME       = kntn_parse_datetime(x_transposed$value),
-         CREATED_TIME   = kntn_parse_datetime(x_transposed$value),
-         UPDATED_TIME   = kntn_parse_datetime(x_transposed$value),
-         TIME           = x_transposed$value, # TODO: R has no method to handle timestamp without date
-         CHECK_BOX      = kntn_wrap_with_list(x_transposed$value),
-         MULTI_SELECT   = kntn_wrap_with_list(x_transposed$value),
-         CATEGORY       = kntn_wrap_with_list(x_transposed$value),
-         CREATOR        = kntn_parse_single_user(x_transposed$value),
-         MODIFIER       = kntn_parse_single_user(x_transposed$value),
-         USER_SELECT    = kntn_parse_multi_user(x_transposed$value),
-         ORGANIZATION_SELECT = kntn_parse_multi_user(x_transposed$value),
-         GROUP_SELECT   = kntn_parse_multi_user(x_transposed$value),
-         STATUS_ASSIGNEE = kntn_parse_multi_user(x_transposed$value),
-         FILE           = kntn_parse_file(x_transposed$value),
-         SUBTABLE       = kntn_parse_subtable(x_transposed$value),
-         x_transposed$value)
+  switch(
+    type,
+    `__ID__` = as.integer(x_transposed$value),
+    `__REVISION__` = as.integer(x_transposed$value),
+    NUMBER = as.numeric(x_transposed$value),
+    DATE = lubridate::ymd(x_transposed$value, quiet = TRUE),
+    DATETIME = kntn_parse_datetime(x_transposed$value),
+    CREATED_TIME = kntn_parse_datetime(x_transposed$value),
+    UPDATED_TIME = kntn_parse_datetime(x_transposed$value),
+    TIME = x_transposed$value, # TODO: R has no method to handle timestamp without date
+    CHECK_BOX = kntn_wrap_with_list(x_transposed$value),
+    MULTI_SELECT = kntn_wrap_with_list(x_transposed$value),
+    CATEGORY = kntn_wrap_with_list(x_transposed$value),
+    CREATOR = kntn_parse_single_user(x_transposed$value),
+    MODIFIER = kntn_parse_single_user(x_transposed$value),
+    USER_SELECT = kntn_parse_multi_user(x_transposed$value),
+    ORGANIZATION_SELECT = kntn_parse_multi_user(x_transposed$value),
+    GROUP_SELECT = kntn_parse_multi_user(x_transposed$value),
+    STATUS_ASSIGNEE = kntn_parse_multi_user(x_transposed$value),
+    FILE = kntn_parse_file(x_transposed$value),
+    SUBTABLE = kntn_parse_subtable(x_transposed$value),
+    x_transposed$value
+  )
 }
 
 kntn_parse_datetime <- function(x) {
@@ -103,7 +117,9 @@ kntn_parse_subtable <- function(x) {
 }
 
 kntn_parse_subtable_one <- function(x) {
-  if(length(x) == 0) return(tibble::tibble())
+  if (length(x) == 0) {
+    return(tibble::tibble())
+  }
 
   x_trans <- purrr::transpose(x)
   kntn_parse_records(x_trans$value)

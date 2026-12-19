@@ -55,30 +55,33 @@ get_unnest_legacy <- function() {
 }
 
 
-is_nested_df <- function(x) { is.list(x) && dplyr::is.tbl(x[[1]])}
-is_nested_chr <- function(x) { is.list(x) && is.character(x[[1]])}
+is_nested_df <- function(x) {
+  is.list(x) && dplyr::is.tbl(x[[1]])
+}
+is_nested_chr <- function(x) {
+  is.list(x) && is.character(x[[1]])
+}
 
 fill_dummy_chr <- function(x, nm) {
-  purrr::map_if(x, ~ length(.) == 0, ~ NA_character_)
+  purrr::map_if(x, ~ length(.) == 0, ~NA_character_)
 }
 
 fill_dummy_df <- function(x, nm) {
   idx_empty <- purrr::map_int(x, nrow) == 0
   idx_nonempty <- !idx_empty
 
-  if(any(idx_nonempty)) {
+  if (any(idx_nonempty)) {
     dummy_df_example <- x[idx_nonempty][[1]]
     dummy_colnames <- colnames(dummy_df_example)
-    dummy <- purrr::map(dummy_df_example,
-                        function(.x) {
-                          if (is_nested_chr(.x)) {
-                            list(character(0))
-                          } else if (is_nested_df(.x)) {
-                            list(tibble::tibble())
-                          } else {
-                            NA
-                          }
-                        })
+    dummy <- purrr::map(dummy_df_example, function(.x) {
+      if (is_nested_chr(.x)) {
+        list(character(0))
+      } else if (is_nested_df(.x)) {
+        list(tibble::tibble())
+      } else {
+        NA
+      }
+    })
   } else {
     dummy_colnames <- nm
     dummy <- purrr::map(seq_along(dummy_colnames), function(i) NA)
@@ -87,5 +90,5 @@ fill_dummy_df <- function(x, nm) {
   names(dummy) <- dummy_colnames
   dummy_df <- tibble::as_tibble(dummy)
 
-  purrr::map_if(x, idx_empty, ~ dummy_df)
+  purrr::map_if(x, idx_empty, ~dummy_df)
 }

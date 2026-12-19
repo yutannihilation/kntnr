@@ -2,7 +2,7 @@ test_parse_field <- function(txt, expect) {
   j <- jsonlite::fromJSON(txt, simplifyVector = FALSE)
   test_that(sprintf("parsing %s works", j$type), {
     x <- kntn_parse_records(list(list(test = j)))
-    if(is.function(expect)){
+    if (is.function(expect)) {
       expect_true(expect(x$test))
     } else {
       expect_equal(x$test, expect, ignore_attr = TRUE)
@@ -194,7 +194,8 @@ test_parse_field(
     ]
   }',
   function(x) {
-    is.list(x) && tibble::is_tibble(x[[1]]) &&
+    is.list(x) &&
+      tibble::is_tibble(x[[1]]) &&
       identical(colnames(x[[1]]), c("contentType", "fileKey", "name", "size"))
   }
 )
@@ -393,8 +394,12 @@ test_parse_field(
     ]
   }',
   function(x) {
-    is.list(x) && dplyr::is.tbl(x[[1]]) &&
-      identical(colnames(x[[1]]), c("textfield_0", "numberfield_0", "checkboxfield_0"))
+    is.list(x) &&
+      dplyr::is.tbl(x[[1]]) &&
+      identical(
+        colnames(x[[1]]),
+        c("textfield_0", "numberfield_0", "checkboxfield_0")
+      )
   }
 )
 
@@ -407,10 +412,10 @@ test_parse_field(
 )
 
 
-test_that('kntn_parse_subtable_one() works',
-          {
-            d <- kntn_parse_subtable_one(
-              jsonlite::fromJSON('[
+test_that('kntn_parse_subtable_one() works', {
+  d <- kntn_parse_subtable_one(
+    jsonlite::fromJSON(
+      '[
   {
     "id": "48277",
     "value": {
@@ -449,5 +454,9 @@ test_that('kntn_parse_subtable_one() works',
       }
     }
   }
-]', simplifyVector = FALSE))
-            expect_true(dplyr::is.tbl(d))})
+]',
+      simplifyVector = FALSE
+    )
+  )
+  expect_true(dplyr::is.tbl(d))
+})

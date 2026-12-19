@@ -1,11 +1,11 @@
 # util functions
 
 guess_url <- function(url_str) {
-  if(!purrr::is_scalar_character(url_str)) {
+  if (!purrr::is_scalar_character(url_str)) {
     stop("url_str must be character and the length is 1")
   }
 
-  if(!stringr::str_detect(url_str, "^http")){
+  if (!stringr::str_detect(url_str, "^http")) {
     url_str <- paste0("https://", url_str)
   }
 
@@ -18,20 +18,24 @@ guess_url <- function(url_str) {
 }
 
 
-calc_ranges <- function(first_offset = 0L,
-                        max_records = 1000L,
-                        records_per_request = 100L) {
+calc_ranges <- function(
+  first_offset = 0L,
+  max_records = 1000L,
+  records_per_request = 100L
+) {
   ranges <- list()
 
-  ranges$offsets <- seq(from = first_offset,
-                        to = first_offset + max_records,
-                        by = records_per_request)
+  ranges$offsets <- seq(
+    from = first_offset,
+    to = first_offset + max_records,
+    by = records_per_request
+  )
 
   ranges$limits <- rep(records_per_request, length(ranges$offsets) - 1)
 
   # treat a fraction
   fraction <- max_records %% records_per_request
-  if(fraction == 0) {
+  if (fraction == 0) {
     # remove the range of zero-length
     length(ranges$offsets) <- length(ranges$offsets) - 1
   } else {
