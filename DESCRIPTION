@@ -1,7 +1,7 @@
 Package: kntnr
 Type: Package
 Title: R Client for 'Kintone' API
-Version: 0.5.0
+Version: 0.5.0.9000
 Authors@R:
     person(given = "Hiroaki",
            family = "Yutani",

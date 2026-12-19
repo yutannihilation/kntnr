@@ -1,3 +1,5 @@
+# kntnr (development version)
+
 # kntnr 0.5.0
 
 * `kntn_records()` and `kntn_record()` now handle records and subtable rows with heterogeneous fields (missing fields across rows) as well as empty record sets and nested-field edge cases (#27, #33).
