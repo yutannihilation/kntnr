@@ -1,8 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^data-raw$
-^appveyor\.yml$
-^\.travis\.yml$
+^\.github$
 ^cran-comments\.md$
 ^docs$
 ^CRAN-RELEASE$
