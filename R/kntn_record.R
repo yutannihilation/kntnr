@@ -156,12 +156,11 @@ kntn_records_once <- function(
 ) {
   as <- match.arg(as)
 
-  query_params <- list(
-    `app` = app,
-    fields = paste0(fields, collapse = ","),
+  query_params <- build_records_query_params(
+    app = app,
+    fields = fields,
     query = query
-  ) %>%
-    purrr::discard(is.null)
+  )
 
   res <- kntn_api(
     "GET",
@@ -285,4 +284,24 @@ strip_query <- function(x) {
   x <- stringr::str_replace(x, "limit\\s+\\d+(?=\\s+|$)", "")
   x <- stringr::str_replace(x, "offset\\s+\\d+(?=\\s+|$)", "")
   x
+}
+
+build_records_query_params <- function(app, fields = NULL, query = NULL) {
+  if (!is.null(fields) && (!is.character(fields) || anyNA(fields))) {
+    stop("fields must be a character vector without NA.")
+  }
+
+  fields_params <- if (length(fields) > 0L) {
+    rlang::set_names(
+      as.list(fields),
+      sprintf("fields[%d]", seq_along(fields) - 1L)
+    )
+  }
+
+  c(
+    list(`app` = app),
+    fields_params,
+    list(query = query)
+  ) %>%
+    purrr::discard(is.null)
 }
