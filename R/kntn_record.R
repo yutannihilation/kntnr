@@ -246,8 +246,7 @@ kntn_records <- function(
     )
     result[[i]] <- result_tmp
 
-    # TODO: as="text"
-    if (!is.character(result_tmp) && NROW(result_tmp) < limit) {
+    if (count_records(result_tmp, as = as) < limit) {
       break
     }
 
@@ -281,8 +280,20 @@ If the error message is about authorization, please run kntn_set_auth(overwrite 
   ))
 }
 
+count_records <- function(x, as) {
+  switch(
+    as,
+    data.frame = NROW(x),
+    list = length(x$records),
+    text = length(jsonlite::fromJSON(x, simplifyVector = FALSE)$records)
+  )
+}
+
 strip_query <- function(x) {
-  x <- stringr::str_replace(x, "limit\\s+\\d+(?=\\s+|$)", "")
-  x <- stringr::str_replace(x, "offset\\s+\\d+(?=\\s+|$)", "")
-  x
+  gsub(
+    '"(?:\\\\[\\s\\S]|[^"\\\\])*(?:"|\\\\?$)(*SKIP)(*FAIL)|(?<![^\\s"\\)])(?:limit|offset)\\s+\\d+(?!\\S)',
+    "",
+    x,
+    perl = TRUE
+  )
 }
