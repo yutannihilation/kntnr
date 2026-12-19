@@ -11,7 +11,7 @@ Authors@R:
 Description: Retrieve data from 'Kintone' (<https://www.kintone.com/>) via its API.
     'Kintone' is an enterprise application platform.
 License: MIT + file LICENSE
-URL: https://yutannihilation.github.io/kntnr/
+URL: https://yutannihilation.github.io/kntnr/, https://github.com/yutannihilation/kntnr
 BugReports: https://github.com/yutannihilation/kntnr/issues
 Imports:
     base64enc,
