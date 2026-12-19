@@ -4,9 +4,9 @@
 \name{kntnr}
 \alias{kntnr-package}
 \alias{kntnr}
-\title{R Client for 'kintone' API}
+\title{R Client for 'Kintone' API}
 \description{
-Retrieve data from kintone.
+Retrieve data from Kintone.
 }
 \seealso{
 Useful links:

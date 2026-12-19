@@ -5,7 +5,7 @@
 \alias{kntn_parse_records}
 \alias{kntn_parse_record}
 \alias{kntn_parse_col}
-\title{Parse 'kintone' API Response}
+\title{Parse 'Kintone' API Response}
 \usage{
 kntn_parse_records(records)
 
@@ -14,9 +14,9 @@ kntn_parse_record(record)
 kntn_parse_col(x)
 }
 \arguments{
-\item{records}{List objects converted from multiple kintone records.}
+\item{records}{List objects converted from multiple Kintone records.}
 
-\item{record}{List object converted from a single kintone record.}
+\item{record}{List object converted from a single Kintone record.}
 }
 \description{
 Convert various kinds of fields to the correspondent R classes.

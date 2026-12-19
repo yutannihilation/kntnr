@@ -3,7 +3,7 @@
 \name{kntn_record}
 \alias{kntn_record}
 \alias{kntn_records}
-\title{'kintone' Record API}
+\title{'Kintone' Record API}
 \usage{
 kntn_record(app, id, as = c("data.frame", "list", "text"), verbose = FALSE)
 
@@ -38,7 +38,7 @@ kntn_records(
 \item{records_per_request}{Number of records per request (max: 500).}
 }
 \description{
-\code{kntn_record()} gets a single record from the specified kintone application.
+\code{kntn_record()} gets a single record from the specified Kintone application.
 \code{kntn_records()} retrieves multiple records at once. If the number of records is more than
 \code{records_per_request} (the default is 100), \code{kntn_records()} automatically splits the
 request into smaller subrequests.

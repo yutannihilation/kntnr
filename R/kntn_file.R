@@ -1,6 +1,6 @@
-#' 'kintone' File API
+#' 'Kintone' File API
 #'
-#' Get a file from kintone API and parse it with \link[httr]{content}. If you want to parse it by yourself,
+#' Get a file from Kintone API and parse it with \link[httr]{content}. If you want to parse it by yourself,
 #' specify \code{as = "raw"} or \code{as = "text"}.
 #'
 #' @name kntn_file

@@ -5,7 +5,7 @@
 \alias{kntn_get_authorization_header}
 \alias{kntn_set_auth}
 \alias{kntn_unset_auth}
-\title{Authorization Header for 'kintone'}
+\title{Authorization Header for 'Kintone'}
 \usage{
 kntn_get_authorization_header()
 
