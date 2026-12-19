@@ -1,5 +1,12 @@
 # kntnr (development version)
 
+* `kntn_records()` and `kntn_record()` now handle records and subtable rows with heterogeneous fields (missing fields across rows) as well as empty record sets and nested-field edge cases (#27, #33).
+* `FILE` fields now parse the `size` column as numeric instead of character (#27, #33).
+* `kntn_records()` now encodes the `fields` query parameter as indexed parameters (`fields[0]`, `fields[1]`, ...) to match the Kintone API specification, and errors if `fields` is not a character vector without `NA` (#21, #31).
+* `kntn_records()` now properly stops pagination early when `as = "list"` or `as = "text"`, and avoids stripping `limit`/`offset` clauses inside quoted string literals or adjacent to field names (#26, #32).
+* `kntn_unnest()` no longer uses defunct `purrr::when()` and `purrr::rerun()` (@hadley, #18).
+* `kntn_records(..., as = "data.frame")` and parsed `FILE` fields now always return tibbles (#15, #16).
+
 # kntnr 0.4.4
 
 * Fix errors on the CRAN check.
