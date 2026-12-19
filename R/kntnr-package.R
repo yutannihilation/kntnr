@@ -1,6 +1,6 @@
-#' R Client for 'kintone' API
+#' R Client for 'Kintone' API
 #'
-#' Retrieve data from kintone.
+#' Retrieve data from Kintone.
 #'
 #' @docType package
 #' @name kntnr

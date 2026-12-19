@@ -1,6 +1,6 @@
-#' 'kintone' Record API
+#' 'Kintone' Record API
 #'
-#' \code{kntn_record()} gets a single record from the specified kintone application.
+#' \code{kntn_record()} gets a single record from the specified Kintone application.
 #' \code{kntn_records()} retrieves multiple records at once. If the number of records is more than
 #' \code{records_per_request} (the default is 100), \code{kntn_records()} automatically splits the
 #' request into smaller subrequests.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/kntn_file.R
 \name{kntn_file}
 \alias{kntn_file}
-\title{'kintone' File API}
+\title{'Kintone' File API}
 \usage{
 kntn_file(fileKey, verbose = FALSE, as = NULL, type = NULL, encoding = NULL)
 }
@@ -18,7 +18,7 @@ kntn_file(fileKey, verbose = FALSE, as = NULL, type = NULL, encoding = NULL)
 \item{encoding}{\code{encoding} parameter passed to \link[httr]{content}.}
 }
 \description{
-Get a file from kintone API and parse it with \link[httr]{content}. If you want to parse it by yourself,
+Get a file from Kintone API and parse it with \link[httr]{content}. If you want to parse it by yourself,
 specify \code{as = "raw"} or \code{as = "text"}.
 }
 \examples{

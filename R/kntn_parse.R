@@ -1,11 +1,11 @@
-#' Parse 'kintone' API Response
+#' Parse 'Kintone' API Response
 #'
 #' Convert various kinds of fields to the correspondent R classes.
 #'
 #' @name kntn_parse
 #'
-#' @param record List object converted from a single kintone record.
-#' @param records List objects converted from multiple kintone records.
+#' @param record List object converted from a single Kintone record.
+#' @param records List objects converted from multiple Kintone records.
 #'
 #' @examples
 #' library(jsonlite)

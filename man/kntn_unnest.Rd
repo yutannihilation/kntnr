@@ -2,7 +2,7 @@
 % Please edit documentation in R/kntn_unnest.R
 \name{kntn_unnest}
 \alias{kntn_unnest}
-\title{Unnest 'kintone' Records}
+\title{Unnest 'Kintone' Records}
 \usage{
 kntn_unnest(records)
 }

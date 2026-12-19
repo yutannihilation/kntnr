@@ -1,4 +1,4 @@
-#' Authorization Header for 'kintone'
+#' Authorization Header for 'Kintone'
 #'
 #' \code{kntn_get_authorization_header()} constructs a header for authorization using \link[httr]{add_headers}.
 #' \code{kntn_set_auth()} interactivery asks for the type of authentication and the credential and store
@@ -84,18 +84,18 @@ kntn_set_auth <- function(
 
   auth_type <- match.arg(auth_type)
 
-  url <- ask_for_nonsecret("kintone URL (e.g. https://example.cybozu.com/): ")
+  url <- ask_for_nonsecret("Kintone URL (e.g. https://example.cybozu.com/): ")
 
   if (identical(auth_type, "password")) {
-    username <- ask_for_secret("username for kintone: ")
-    password <- ask_for_secret("password for kintone: ")
+    username <- ask_for_secret("username for Kintone: ")
+    password <- ask_for_secret("password for Kintone: ")
     auth <- base64enc::base64encode(charToRaw(paste(
       username,
       password,
       sep = ":"
     )))
   } else {
-    auth <- ask_for_secret("API token for kintone: ")
+    auth <- ask_for_secret("API token for Kintone: ")
   }
 
   Sys.setenv("KNTN_URL" = url)

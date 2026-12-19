@@ -1,4 +1,4 @@
-#' Unnest 'kintone' Records
+#' Unnest 'Kintone' Records
 #'
 #' The data retrieved by \link{kntn_records} may contain nested data.frames.
 #' \code{kntn_unnest()} unnests them by using \link[tidyr]{unnest}.
