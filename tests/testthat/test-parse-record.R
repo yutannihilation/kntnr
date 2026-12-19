@@ -77,6 +77,10 @@ test_that("kntn_parse_records() handles empty records list", {
   res <- kntn_parse_records(list())
   expect_true(tibble::is_tibble(res))
   expect_identical(dim(res), c(0L, 0L))
+
+  res_empty_rows <- kntn_parse_records(list(list(), list()))
+  expect_true(tibble::is_tibble(res_empty_rows))
+  expect_identical(dim(res_empty_rows), c(2L, 0L))
 })
 
 test_that("kntn_parse_records() handles heterogeneous fields across records", {
@@ -195,10 +199,97 @@ test_that("kntn_parse_subtable_one() handles heterogeneous fields across rows", 
   expect_identical(res$b, c(NA_real_, 42))
 })
 
-test_that("kntn_parse_col() errors on inconsistent field types", {
+test_that("kntn_parse_col() errors on inconsistent or missing field types", {
   x <- list(
     list(type = "SINGLE_LINE_TEXT", value = "a"),
     list(type = "NUMBER", value = "1")
   )
   expect_error(kntn_parse_col(x), "Inconsistent field types")
+
+  expect_error(
+    kntn_parse_col(list(list(value = "a"))),
+    "missing a valid scalar character `type`"
+  )
+})
+
+test_that("kntn_unnest() works on heterogeneous records", {
+  records <- list(
+    list(
+      `$id` = list(type = "__ID__", value = "1"),
+      cb = list(type = "CHECK_BOX", value = list("A")),
+      file = list(
+        type = "FILE",
+        value = list(
+          list(
+            contentType = "text/plain",
+            fileKey = "k1",
+            name = "a.txt",
+            size = "123"
+          )
+        )
+      )
+    ),
+    list(
+      `$id` = list(type = "__ID__", value = "2"),
+      sub = list(
+        type = "SUBTABLE",
+        value = list(
+          list(
+            id = "1",
+            value = list(s = list(type = "SINGLE_LINE_TEXT", value = "x"))
+          )
+        )
+      )
+    )
+  )
+
+  res <- kntn_unnest(kntn_parse_records(records))
+  expect_identical(nrow(res), 2L)
+  expect_identical(res$`$id`, c(1L, 2L))
+  expect_identical(res$size, c(123, NA_real_))
+  expect_identical(res$s, c(NA_character_, "x"))
+  expect_identical(res$cb, c("A", NA_character_))
+})
+
+test_that("kntn_parse_multi_user() handles NULL code", {
+  res <- kntn_parse_multi_user(
+    list(
+      list(
+        list(code = "alice", name = "Alice"),
+        list(code = NULL, name = "Unknown")
+      )
+    )
+  )
+  expect_identical(res, list(c("alice", NA_character_)))
+})
+
+test_that("kntn_parse_file_one() handles empty and NULL size", {
+  res_empty <- kntn_parse_file_one(
+    list(
+      list(
+        contentType = "text/plain",
+        fileKey = "k1",
+        name = "a.txt",
+        size = ""
+      )
+    )
+  )
+  expect_identical(res_empty$size, NA_real_)
+
+  res_null <- kntn_parse_file_one(
+    list(
+      list(
+        contentType = "text/plain",
+        fileKey = "k1",
+        name = "a.txt",
+        size = NULL
+      )
+    )
+  )
+  expect_false("size" %in% names(res_null))
+})
+
+test_that("kntn_wrap_with_list() drops names", {
+  res <- kntn_wrap_with_list(list(list(a = "x", b = "y")))
+  expect_identical(res, list(c("x", "y")))
 })

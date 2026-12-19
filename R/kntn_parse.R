@@ -63,7 +63,23 @@ NESTED_TYPES <- c(
 #' @rdname kntn_parse
 #' @keywords internal
 kntn_parse_col <- function(x) {
-  types <- unique(purrr::map_chr(purrr::compact(x), "type"))
+  non_null <- purrr::compact(x)
+  raw_types <- lapply(non_null, `[[`, "type")
+  if (
+    any(
+      vapply(
+        raw_types,
+        function(t) !rlang::is_scalar_character(t),
+        logical(1)
+      )
+    )
+  ) {
+    stop(
+      "Field element is missing a valid scalar character `type`.",
+      call. = FALSE
+    )
+  }
+  types <- unique(unlist(raw_types, use.names = FALSE))
   if (length(types) == 0) {
     return(rep(NA_character_, length(x)))
   }
@@ -114,16 +130,18 @@ kntn_parse_datetime <- function(x) {
 }
 
 kntn_wrap_with_list <- function(x) {
-  purrr::map(x, function(v) as.character(unlist(v)))
+  purrr::map(x, function(v) as.character(unlist(v, use.names = FALSE)))
 }
 
 kntn_parse_single_user <- function(x) {
   # NULL$code is NULL
-  purrr::map_chr(x, ~.$code %||% NA_character_)
+  purrr::map_chr(x, function(u) u$code %||% NA_character_)
 }
 
 kntn_parse_multi_user <- function(x) {
-  purrr::map(x, ~purrr::map_chr(., "code"))
+  purrr::map(x, function(users) {
+    purrr::map_chr(users, function(u) u$code %||% NA_character_)
+  })
 }
 
 kntn_parse_file <- function(x) {
