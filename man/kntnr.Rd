@@ -19,4 +19,9 @@ Useful links:
 \author{
 \strong{Maintainer}: Hiroaki Yutani \email{yutani.ini@gmail.com} (\href{https://orcid.org/0000-0002-3385-7233}{ORCID})
 
+Authors:
+\itemize{
+  \item Hiroaki Yutani \email{yutani.ini@gmail.com} (\href{https://orcid.org/0000-0002-3385-7233}{ORCID})
+}
+
 }
